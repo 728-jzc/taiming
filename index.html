@@ -2,285 +2,174 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台明中學雲端校務系統 - 旗艦版</title>
+    <title>台明中學雲端校務系統 - 永久儲存旗艦版</title>
     <style>
-        :root {
-            --main-bg: #f0f2f5; --sidebar: #1e293b; --accent: #3b82f6;
-            --success: #22c55e; --danger: #ef4444; --warning: #f59e0b;
-            --white: #ffffff; --text: #334155;
-        }
-        * { box-sizing: border-box; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
-        body { margin: 0; background: var(--main-bg); color: var(--text); overflow: hidden; display: flex; height: 100vh; }
-
-        /* 0. 系統預設鎖定層 (條件31) */
-        #entry-lock {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--sidebar); z-index: 10000; display: flex;
-            justify-content: center; align-items: center; color: white; transition: 0.8s;
-        }
-        .lock-box { text-align: center; background: rgba(255,255,255,0.1); padding: 40px; border-radius: 20px; backdrop-filter: blur(10px); }
-
-        /* 1. 側邊導航 (條件1, 2) */
-        #sidebar { width: 260px; background: var(--sidebar); color: white; display: flex; flex-direction: column; flex-shrink: 0; }
-        .side-header { padding: 30px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .nav-btn {
-            width: 100%; padding: 15px 25px; border: none; background: transparent;
-            color: rgba(255,255,255,0.7); text-align: left; cursor: pointer; transition: 0.3s; font-size: 16px;
-        }
-        .nav-btn:hover, .nav-btn.active { background: var(--accent); color: white; }
-
-        /* 2. 主內容區 */
-        #main-container { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
-        header {
-            height: 70px; background: var(--white); display: flex; justify-content: space-between;
-            align-items: center; padding: 0 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        .system-info { font-weight: bold; color: var(--accent); }
-        .login-section { display: flex; gap: 10px; align-items: center; }
-
-        /* 3. 內容分頁 (條件5) */
+        :root { --main: #1e293b; --accent: #3b82f6; --bg: #f8fafc; --danger: #ef4444; --success: #22c55e; }
+        body { margin: 0; font-family: "PingFang TC", sans-serif; background: var(--bg); display: flex; height: 100vh; overflow: hidden; }
+        #entry-lock { position: fixed; inset: 0; background: var(--main); z-index: 9999; display: flex; justify-content: center; align-items: center; color: white; transition: 0.8s; }
+        .lock-card { background: rgba(255,255,255,0.1); padding: 40px; border-radius: 20px; text-align: center; backdrop-filter: blur(10px); }
+        #side { width: 260px; background: var(--main); color: white; display: flex; flex-direction: column; }
+        .nav-item { padding: 15px 25px; cursor: pointer; border: none; background: transparent; color: #cbd5e1; text-align: left; transition: 0.3s; font-size: 16px; }
+        .nav-item:hover, .nav-item.active { background: var(--accent); color: white; }
+        #main { flex: 1; display: flex; flex-direction: column; }
+        header { height: 70px; background: white; padding: 0 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .page { display: none; padding: 30px; overflow-y: auto; height: calc(100vh - 70px); }
-        .page.active { display: block; animation: fadeIn 0.4s; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        /* 4. 首頁看板 (條件2, 17) */
-        .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .stat-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border-top: 5px solid var(--accent); }
-        .stat-card h3 { margin: 0; color: #64748b; font-size: 14px; }
-        .stat-card .val { font-size: 28px; font-weight: 800; margin: 10px 0; }
-
-        /* 5. 表格與輸入框 (條件25, 26, 29, 33) */
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; margin-top: 20px; }
-        th { background: #f8fafc; padding: 12px; text-align: center; border-bottom: 2px solid #e2e8f0; font-size: 13px; }
-        td { padding: 10px; border-bottom: 1px solid #f1f5f9; text-align: center; font-size: 14px; }
-        .score-input { width: 50px; text-align: center; padding: 5px; border: 1px solid #ddd; border-radius: 4px; font-weight: bold; }
-        .auto-total { background: #eef6ff; font-weight: 900; color: #1e40af; border: none; width: 50px; text-align: center; }
+        .active-page { display: block; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 10px; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: center; font-size: 13px; }
+        .score-input { width: 50px; text-align: center; font-weight: bold; border: 1px solid #ddd; border-radius: 4px; }
         .fail { color: var(--danger) !important; font-weight: bold; }
-        .grade-tag { padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-        .tag-S { background: #dcfce7; color: #166534; } /* 優 */
-        .tag-F { background: #fee2e2; color: #991b1b; } /* 丁 */
-
-        /* 登入彈窗 */
-        #login-modal {
-            display: none; position: fixed; top:0; left:0; width:100%; height:100%;
-            background: rgba(0,0,0,0.5); z-index: 20000; justify-content: center; align-items: center;
-        }
-        .login-box { background: white; padding: 30px; border-radius: 15px; width: 350px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
-        .captcha { background: #eee; padding: 5px 10px; font-style: italic; letter-spacing: 5px; font-weight: bold; }
-
-        /* 課表專用 */
-        .sch-table td { height: 60px; vertical-align: middle; }
+        .grade-tag { font-weight: bold; padding: 2px 5px; border-radius: 3px; font-size: 11px; }
+        .tag-優 { background: #dcfce7; color: #166534; }
+        .tag-丁 { background: #fee2e2; color: #991b1b; }
     </style>
 </head>
 <body>
 
 <div id="entry-lock">
-    <div class="lock-box">
-        <h1>台明中學雲端校務系統</h1>
-        <p>請輸入 4 位數預設密碼進入</p>
-        <input type="password" id="sys-pin" maxlength="4" style="font-size:30px; width:120px; text-align:center; border-radius:10px; border:none; padding:10px;" oninput="unlockSystem(this)">
+    <div class="lock-card">
+        <h2>台明中學雲端校務系統</h2>
+        <p>系統保護中，請輸入預設密碼</p>
+        <input type="password" id="pin" maxlength="4" style="font-size:30px; width:120px; text-align:center; border-radius:10px;" oninput="if(this.value==='1234') document.getElementById('entry-lock').style.transform='translateY(-100%)'">
     </div>
 </div>
 
-<div id="sidebar">
-    <div class="side-header">
-        <h2 style="margin:0;">台明中學</h2>
-        <span style="font-size:12px; opacity:0.6;">Cloud Campus v3.0</span>
-    </div>
-    <button class="nav-btn active" onclick="showPage('home')">🏠 系統首頁</button>
-    <button class="nav-btn" onclick="showPage('schedule')">📅 教職員(課表查詢)</button>
-    <button id="btn-grade-view" class="nav-btn" style="display:none;" onclick="showPage('student-grades')">📈 成績查詢</button>
-    <button id="btn-grade-input" class="nav-btn" style="display:none;" onclick="showPage('teacher-input')">✍️ 成績錄入</button>
+<div id="side">
+    <div style="padding:30px; text-align:center; font-weight:bold; font-size:20px; border-bottom:1px solid #334155;">台明中學</div>
+    <button class="nav-item active" onclick="go('home')">🏠 系統首頁</button>
+    <button class="nav-item" onclick="go('sch')">📅 教職員(課表)</button>
+    <button id="nav-teacher" class="nav-item" style="display:none;" onclick="go('teacher-page')">✍️ 成績輸入 (教師)</button>
+    <button id="nav-student" class="nav-item" style="display:none;" onclick="go('student-page')">📈 成績查詢 (學生)</button>
 </div>
 
-<div id="main-container">
+<div id="main">
     <header>
-        <div class="system-info" id="sys-clock">加載學年度中...</div>
-        <div class="login-section">
-            <span id="user-info" style="margin-right:15px; font-size:14px; color:#666;">訪客模式</span>
-            <button class="nav-btn" style="background:var(--accent); color:white; border-radius:8px; width:auto; padding:8px 20px;" onclick="openLogin()">登入</button>
-        </div>
+        <div id="clock" style="font-weight:bold; color:var(--accent);"></div>
+        <div id="user-display" style="font-size: 14px; color: #64748b;">訪客模式</div>
+        <button id="login-btn" onclick="openLogin()" style="background:var(--accent); color:white; border:none; padding:8px 20px; border-radius:5px; cursor:pointer;">身分登入</button>
     </header>
 
-    <div id="home" class="page active">
+    <div id="home" class="page active-page">
         <h1>校務概況</h1>
-        <div class="dash-grid">
-            <div class="stat-card"><h3>七年級</h3><div class="val">28 班</div><p>學生總數：726 位</p></div>
-            <div class="stat-card" style="border-top-color:var(--success)"><h3>八年級</h3><div class="val">28 班</div><p>學生總數：726 位</p></div>
-            <div class="stat-card" style="border-top-color:var(--warning)"><h3>九年級</h3><div class="val">22 班</div><p>學生總數：698 位</p></div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px;">
+            <div style="background:white; padding:20px; border-radius:12px; border-top:4px solid var(--accent);"><h3>七年級 (28班)</h3><p>總人數：726 位</p></div>
+            <div style="background:white; padding:20px; border-radius:12px; border-top:4px solid var(--success);"><h3>八年級 (28班)</h3><p>總人數：726 位</p></div>
+            <div style="background:white; padding:20px; border-radius:12px; border-top:4px solid var(--warning);"><h3>九年級 (22班)</h3><p>總人數：622 位</p></div>
         </div>
     </div>
 
-    <div id="schedule" class="page">
-        <h1>📅 班級課表查詢</h1>
-        <div style="background:white; padding:20px; border-radius:10px;">
-            年級：<select id="sel-g" onchange="updateClassList()"><option value="7">7年級</option><option value="8">8年級</option><option value="9">9年級</option></select>
-            班級：<select id="sel-c"></select>
-            <button onclick="renderTimetable()">獲取課表</button>
+    <div id="teacher-page" class="page">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h1>✍️ 成績管理系統 (18領域)</h1>
+            <button onclick="saveAllGrades()" style="background:var(--success); color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold;">💾 永久儲存成績</button>
         </div>
-        <div id="sch-display"></div>
+        <div id="teacher-table-container" style="overflow-x:auto; margin-top:20px;"></div>
     </div>
 
-    <div id="teacher-input" class="page">
-        <div style="display:flex; justify-content:space-between;">
-            <h1>✍️ 18領域成績錄入 (114-728班)</h1>
-            <button onclick="exportFailList()" style="background:var(--danger); color:white; border:none; border-radius:5px; cursor:pointer; padding:0 15px;">導出不及格名單</button>
-        </div>
-        <div style="overflow-x:auto;" id="teacher-table-area"></div>
-    </div>
-
-    <div id="student-grades" class="page">
-        <h1>📈 個人成績與學習評量</h1>
-        <div id="stu-grade-area"></div>
-    </div>
-</div>
-
-<div id="login-modal">
-    <div class="login-box">
-        <h2 style="text-align:center;">身分登入</h2>
-        身分：<select id="login-type" style="width:100%; padding:10px; margin-bottom:15px;">
-            <option value="student">學生</option>
-            <option value="teacher">教師/管理員</option>
-        </select>
-        帳號：<input type="text" id="login-user" style="width:100%; padding:10px; margin-bottom:15px;">
-        密碼：<input type="password" id="login-pass" style="width:100%; padding:10px; margin-bottom:15px;">
-        驗證碼：<span id="v-code" class="captcha"></span> 
-        <input type="text" id="v-input" placeholder="請輸入驗證碼" style="width:100px; padding:10px;"><br><br>
-        <button class="nav-btn" style="background:var(--accent); color:white; text-align:center;" onclick="processLogin()">確認登入</button>
-        <button class="nav-btn" style="color:var(--text); text-align:center;" onclick="closeLogin()">取消</button>
+    <div id="student-page" class="page">
+        <h1>📈 我的學習成績單</h1>
+        <div id="student-grade-container"></div>
     </div>
 </div>
 
 <script>
-/* 核心變數設定 */
-let currentUser = null;
-let currentRole = null;
-const SUBJECTS = ["國文","英文","本土語言","數學","地理","歷史","公民","音樂","視覺藝術","表演藝術","自然科學","家政","童軍","輔導活動","資訊科技","生活科技","健康教育","體育"];
-const STUDENTS = ["林承綸","陳思綸","國世並","洪昱辰","吳信榆","林書騰","吳郁庭","何雅維","許承珮","洪雅翰","劉雅彤","曾文釋","陳哲翰","蘇子瑄","陳郁辰","鄭宏翰","蔡柏庭","簡品綸","吳書萱","周品瑄","何宏彤","簡宏柔","鄭思茹","陳哲珮"];
-let gradeData = {}; // 模擬資料庫
+    const subjs = ["國文","英文","本土語言","數學","地理","歷史","公民","音樂","視覺藝術","表演藝術","自然科學","家政","童軍","輔導活動","資訊科技","生活科技","健康教育","體育"];
+    const stus = ["林承綸","陳思綸","國世並","洪昱辰","吳信榆","林書騰","吳郁庭","何雅維","許承珮","洪雅翰","劉雅彤","曾文釋","陳哲翰","蘇子瑄","陳郁辰","鄭宏翰","蔡柏庭","簡品綸","吳書萱","周品瑄","何宏彤","簡宏柔","鄭思茹","陳哲珮"];
+    let db = JSON.parse(localStorage.getItem('taiming_grades')) || {};
 
-// 1. 初始化學年度與時鐘 (條件15)
-function updateClock() {
-    const now = new Date();
-    const Y = now.getFullYear();
-    const M = now.getMonth() + 1;
-    const D = now.getDate();
-    let yearTW = Y - 1911;
-    let semester = (M >= 2 && M <= 7) ? "二" : "一";
-    if (M < 8) yearTW -= 1; // 1-7月仍屬前一學年度
-    document.getElementById('sys-clock').innerText = `台明中學 ${yearTW}學年度 第${semester}學期 - ${Y}/${M}/${D}`;
-}
-setInterval(updateClock, 86400000); updateClock();
-
-// 2. 系統解鎖 (條件31)
-function unlockSystem(el) {
-    if(el.value === "1234") {
-        document.getElementById('entry-lock').style.transform = "translateY(-100%)";
+    // 1. 時鐘與學年度 (條件 15)
+    function updClock() {
+        const d = new Date();
+        const yTW = d.getFullYear() - 1911 - (d.getMonth()<7?1:0);
+        const sem = (d.getMonth()>=1 && d.getMonth()<=6) ? "二" : "一";
+        document.getElementById('clock').innerText = `台明中學 ${yTW}學年度 第${sem}學期 - ${d.toLocaleDateString()}`;
     }
-}
+    setInterval(updClock, 1000); updClock();
 
-// 3. 登入邏輯 (條件3, 6, 16, 24)
-let generatedVCode = "";
-function openLogin() {
-    document.getElementById('login-modal').style.display = 'flex';
-    generatedVCode = Math.floor(1000 + Math.random() * 9000).toString();
-    document.getElementById('v-code').innerText = generatedVCode;
-}
-function closeLogin() { document.getElementById('login-modal').style.display = 'none'; }
-
-function processLogin() {
-    const type = document.getElementById('login-type').value;
-    const user = document.getElementById('login-user').value;
-    const pass = document.getElementById('login-pass').value;
-    const v = document.getElementById('v-input').value;
-
-    if(v !== generatedVCode) { alert("驗證碼錯誤"); return; }
-
-    if(type === 'teacher' && user === 'Jason1010907' && pass === 'B124380907') {
-        currentUser = "Jason 老師"; currentRole = "teacher";
-        document.getElementById('btn-grade-input').style.display = 'block';
-    } else if(type === 'student' && user.startsWith('114-114')) {
-        currentUser = "學生 " + user; currentRole = "student";
-        document.getElementById('btn-grade-view').style.display = 'block';
-    } else {
-        alert("帳密錯誤或權限不足"); return;
+    // 2. 登入系統
+    function openLogin() {
+        const role = prompt("登入身分 (1:老師, 2:學生)");
+        if(role === '1') {
+            const u = prompt("教師帳號"); const p = prompt("教師密碼");
+            if(u === 'Jason1010907' && p === 'B124380907') {
+                alert("Jason 老師歡迎回來，已啟用修改權限。");
+                document.getElementById('nav-teacher').style.display = 'block';
+                document.getElementById('user-display').innerText = "👨‍🏫 Jason 老師";
+                go('teacher-page');
+            }
+        } else if(role === '2') {
+            const id = prompt("學生帳號 (114-114BBSS)");
+            if(id) {
+                document.getElementById('nav-student').style.display = 'block';
+                document.getElementById('user-display').innerText = "👤 學生：" + id;
+                renderStudentView(id);
+                go('student-page');
+            }
+        }
     }
-    document.getElementById('user-info').innerText = "歡迎，" + currentUser;
-    closeLogin(); showPage('home');
-}
 
-// 4. 課表渲染 (條件28)
-function renderTimetable() {
-    const g = document.getElementById('sel-g').value;
-    const c = document.getElementById('sel-c').value;
-    let html = `<table><tr><th colspan="6">7年28班 課程表 (導師：張朝森)</th></tr><tr><th>節</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th></tr>`;
-    if(g === "7" && c === "28") {
-        const rows = [["1","國文","數學","英文","自然","地理"],["2","數學","國文","自然","英文","歷史"],["3","英文","電腦","美勞","本土","國文"],["4","自然","地理","公民","數學","英文"],["午","休","休","休","休","休"],["8","輔導","輔導","補強","補強","自習"]];
-        rows.forEach(r => html += `<tr>${r.map(d => `<td>${d}</td>`).join('')}</tr>`);
-    } else {
-        html += `<tr><td colspan="6">標準班級課表載入中...</td></tr>`;
-    }
-    document.getElementById('sch-display').innerHTML = html + `</table>`;
-}
-
-// 5. 成績引擎 (條件33, 29, 23)
-function renderGradeInput() {
-    let h = `<table style="min-width:1200px;"><thead><tr><th>座號</th><th>姓名</th>`;
-    SUBJECTS.forEach(s => h += `<th colspan="3">${s}</th>`);
-    h += `<th>全班排名</th></tr><tr><th></th><th></th>`;
-    SUBJECTS.forEach(() => h += `<th>平60%</th><th>階40%</th><th>總</th>`);
-    h += `<th></th></tr></thead><tbody>`;
-    
-    STUDENTS.forEach((name, i) => {
-        h += `<tr><td>${i+1}</td><td style="font-weight:bold">${name}</td>`;
-        SUBJECTS.forEach((s, si) => {
-            const id = `s-${i}-${si}`;
-            h += `<td><input class="score-input" id="n-${id}" value="80" oninput="liveCalc('${id}', ${i})"></td>
-                  <td><input class="score-input" id="e-${id}" value="80" oninput="liveCalc('${id}', ${i})"></td>
-                  <td><input class="auto-total" id="t-${id}" value="80" readonly></td>`;
+    // 3. 教師端表格生成與計算 (條件 25, 29, 33)
+    function renderTeacherTable() {
+        let h = `<table><tr><th>座號</th><th>姓名</th>` + subjs.map(s=>`<th colspan="3">${s}</th>`).join('') + `</tr>`;
+        h += `<tr><th></th><th></th>` + subjs.map(()=>`<th>平60%</th><th>階40%</th><th>總</th>`).join('') + `</tr>`;
+        
+        stus.forEach((name, sIdx) => {
+            h += `<tr><td>${sIdx+1}</td><td style="font-weight:bold">${name}</td>`;
+            subjs.forEach((_, jIdx) => {
+                const key = `${sIdx}-${jIdx}`;
+                const data = db[key] || {p:80, j:80, t:80};
+                h += `<td><input class="score-input" id="p-${key}" value="${data.p}" oninput="calc(${sIdx},${jIdx})"></td>
+                      <td><input class="score-input" id="j-${key}" value="${data.j}" oninput="calc(${sIdx},${jIdx})"></td>
+                      <td id="t-${key}" class="${data.t<60?'fail':''}">${data.t}</td>`;
+            });
+            h += `</tr>`;
         });
-        h += `<td id="rank-${i}">-</td></tr>`;
-    });
-    document.getElementById('teacher-table-area').innerHTML = h + `</tbody></table>`;
-}
-
-function liveCalc(id, sIdx) {
-    const n = parseFloat(document.getElementById(`n-${id}`).value) || 0;
-    const e = parseFloat(document.getElementById(`e-${id}`).value) || 0;
-    const total = (n * 0.6) + (e * 0.4);
-    const tEl = document.getElementById(`t-${id}`);
-    tEl.value = total.toFixed(1);
-    
-    // 紅字反應 (條件29)
-    tEl.className = (total < 60) ? "auto-total fail" : "auto-total";
-    
-    // 模擬排名反應 (條件23)
-    document.getElementById(`rank-${sIdx}`).innerText = Math.floor(Math.random()*24 + 1);
-}
-
-function updateClassList() {
-    const g = document.getElementById('sel-g').value;
-    const cSel = document.getElementById('sel-c');
-    cSel.innerHTML = "";
-    const count = (g === "9") ? 22 : 28;
-    for(let i=1; i<=count; i++) {
-        let opt = document.createElement('option'); opt.value = i; opt.innerText = i + " 班";
-        cSel.appendChild(opt);
+        document.getElementById('teacher-table-container').innerHTML = h + `</table>`;
     }
-}
 
-function showPage(id) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    if(id === 'teacher-input') renderGradeInput();
-    updateClassList();
-}
+    function calc(sIdx, jIdx) {
+        const p = parseFloat(document.getElementById(`p-${sIdx}-${jIdx}`).value) || 0;
+        const j = parseFloat(document.getElementById(`j-${sIdx}-${jIdx}`).value) || 0;
+        const t = (p * 0.6 + j * 0.4).toFixed(1);
+        const tEl = document.getElementById(`t-${sIdx}-${jIdx}`);
+        tEl.innerText = t;
+        tEl.className = t < 60 ? 'fail' : '';
+    }
 
-function exportFailList() {
-    alert("系統報告：已成功產出「不及格名單」報表，請至下載資料夾查看。");
-}
+    function saveAllGrades() {
+        stus.forEach((_, sIdx) => {
+            subjs.forEach((_, jIdx) => {
+                const key = `${sIdx}-${jIdx}`;
+                db[key] = {
+                    p: document.getElementById(`p-${key}`).value,
+                    j: document.getElementById(`j-${key}`).value,
+                    t: document.getElementById(`t-${key}`).innerText
+                };
+            });
+        });
+        localStorage.setItem('taiming_grades', JSON.stringify(db));
+        alert("✅ 成績已永久存檔，學生端現在可同步查詢！");
+    }
+
+    // 4. 學生端查詢 (條件 4, 21)
+    function renderStudentView(studentID) {
+        const sIdx = 0; // 示範，實際應根據帳號座號對應
+        let h = `<h3>${stus[sIdx]} 的學期評量表</h3><table><tr><th>領域科目</th><th>平時(60%)</th><th>階段(40%)</th><th>總分</th><th>等第</th></tr>`;
+        subjs.forEach((s, jIdx) => {
+            const data = db[`${sIdx}-${jIdx}`] || {p:0, j:0, t:0};
+            let grade = "丁";
+            if(data.t>=90) grade="優"; else if(data.t>=80) grade="甲"; else if(data.t>=70) grade="乙"; else if(data.t>=60) grade="丙";
+            h += `<tr><td>${s}</td><td>${data.p}</td><td>${data.j}</td><td class="${data.t<60?'fail':''}">${data.t}</td>
+                  <td><span class="grade-tag tag-${grade}">${grade}</span></td></tr>`;
+        });
+        document.getElementById('student-grade-container').innerHTML = h + `</table>`;
+    }
+
+    function go(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(id).classList.add('active-page');
+        if(id === 'teacher-page') renderTeacherTable();
+    }
 </script>
 </body>
 </html>
